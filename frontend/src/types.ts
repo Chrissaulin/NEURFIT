@@ -69,11 +69,11 @@ export const SLOT_LABEL: Record<Slot, string> = {
   accessory: 'Aksesoris',
 }
 
-export const USAGES: Usage[] = ['casual', 'smart_casual', 'formal', 'sports', 'party']
+export const USAGES: Usage[] = ['formal', 'casual', 'sports', 'party']
 
 export const USAGE_LABEL: Record<Usage, string> = {
-  casual: 'Kasual',
-  smart_casual: 'Smart Casual',
+  casual: 'Nonformal',
+  smart_casual: 'Nonformal',
   formal: 'Formal',
   sports: 'Olahraga',
   party: 'Pesta',

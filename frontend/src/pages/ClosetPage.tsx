@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Plus, RotateCcw } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useItems } from '../store'
 import { colourDisplay, SLOTS, SLOT_LABEL, USAGES, USAGE_LABEL, type Slot, type Usage } from '../types'
 import { t } from '../lib/i18n'
@@ -9,7 +9,7 @@ import { EmptyState, Eyebrow } from '../components/ui'
 import ItemCard from '../components/ItemCard'
 
 export default function ClosetPage() {
-  const { items, remove, reset, loading, error } = useItems()
+  const { items, remove, loading, error } = useItems()
   const [params] = useSearchParams()
   const initialSlot = params.get('slot') as Slot | null
 
@@ -59,14 +59,6 @@ export default function ClosetPage() {
             </p>
           </div>
           <div className="flex gap-2">
-            <button
-              type="button"
-              disabled={loading}
-              onClick={() => void reset()}
-              className="flex items-center gap-1 rounded-full border border-bone/20 px-4 py-2 text-[10px] uppercase tracking-[0.16em] text-bone/70 hover:border-bone/55 hover:text-[#C9A24B] disabled:opacity-50"
-            >
-              <RotateCcw className="h-3 w-3" /> {t.closet.reset}
-            </button>
             <Link
               to="/upload"
               className="flex items-center gap-1 rounded-full bg-bone px-4 py-2 text-[10px] font-bold uppercase tracking-[0.16em] text-coal"

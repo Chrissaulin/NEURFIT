@@ -6,7 +6,7 @@ import { colourDisplay, SLOTS, SLOT_LABEL, USAGES, USAGE_LABEL, type Item, type 
 import { api, ApiClientError } from '../lib/api'
 import { t } from '../lib/i18n'
 import { Reveal } from '../lib/motion'
-import { ColourDot, EmptyState, Eyebrow, GarmentImage, ScoreBar, ScoreLabel } from '../components/ui'
+import { ColourDot, EmptyState, Eyebrow, GarmentImage, ScoreLabel } from '../components/ui'
 import OutfitFrame from '../components/OutfitFrame'
 
 type Recommendation = {
@@ -229,7 +229,6 @@ export default function MixMatchPage() {
                 <OutfitFrame
                   items={rec.items}
                   usage={rec.usage}
-                  score={rec.score}
                   index={index + 1}
                   className="mx-auto w-full max-w-[480px]"
                 />
@@ -239,13 +238,6 @@ export default function MixMatchPage() {
                 <div className="flex items-center justify-between gap-3">
                   <span className="font-slab text-2xl">#{String(index + 1).padStart(2, '0')}</span>
                   <ScoreLabel value={rec.score} />
-                </div>
-
-                <div className="mt-4 flex items-center gap-3">
-                  <div className="flex-1">
-                    <ScoreBar value={rec.score} />
-                  </div>
-                  <span className="font-slab text-2xl">{rec.score}%</span>
                 </div>
 
                 <ul className="mt-5 divide-y divide-bone/15 border-y border-bone/15">
@@ -339,7 +331,7 @@ export default function MixMatchPage() {
             <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
               {savedCards.map(({ outfit, items: savedItems }) => (
                 <div key={outfit.id} className="card-sharp overflow-hidden">
-                  <OutfitFrame items={savedItems} usage={outfit.usage} score={outfit.score} compact />
+                  <OutfitFrame items={savedItems} usage={outfit.usage} compact />
                   <div className="flex items-center justify-between gap-2 border-t border-bone/15 px-3 py-2">
                     <span className="truncate text-[9px] uppercase tracking-[0.14em] text-muted">
                       {outfit.usage === 'all' ? t.mix.all : USAGE_LABEL[outfit.usage]}

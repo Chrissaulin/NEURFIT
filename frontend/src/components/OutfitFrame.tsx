@@ -31,14 +31,12 @@ function Piece({ item }: { item: Item }) {
 export default function OutfitFrame({
   items,
   usage,
-  score,
   index = 1,
   compact = false,
   className = '',
 }: {
   items: Item[]
   usage: Usage | 'all'
-  score?: number
   index?: number
   compact?: boolean
   className?: string
@@ -81,7 +79,6 @@ export default function OutfitFrame({
           <p className="font-slab text-base uppercase leading-none sm:text-2xl">{usageLabel}</p>
           <p className="mt-1 truncate font-mono text-[8px] uppercase tracking-[0.14em] text-coal/55">{names}</p>
         </div>
-        {score !== undefined && <p className="shrink-0 font-slab text-xl leading-none sm:text-3xl">{score}%</p>}
       </div>
     </figure>
   )
