@@ -91,7 +91,7 @@ class ItemService:
         )
         return {
             "temp_id": temp_id,
-            "image_url": f"/uploads/tmp/{temp_id}.jpg",
+            "image_url": f"/uploads/tmp/{temp_id}.png",
             "slot": analysis["slot"],
             **{
                 key: payload[key]
@@ -107,7 +107,7 @@ class ItemService:
 
     def save_item(self, payload: ItemCreate) -> ItemOut:
         temp_dir = self.images.root / "tmp"
-        image_path = temp_dir / f"{payload.temp_id}.jpg"
+        image_path = temp_dir / f"{payload.temp_id}.png"
         json_path = temp_dir / f"{payload.temp_id}.json"
         npy_path = temp_dir / f"{payload.temp_id}.npy"
         if not (image_path.exists() and json_path.exists() and npy_path.exists()):
@@ -128,8 +128,7 @@ class ItemService:
 
         item_uuid = uuid.uuid4().hex
         with Image.open(image_path) as image:
-            normalized = image.convert("RGB")
-            stored = self.images.save_item(item_uuid, normalized)
+            stored = self.images.save_item(item_uuid, image)
         item = Item(
             user_id=1,
             image_path=stored[0],

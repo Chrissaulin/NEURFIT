@@ -5,7 +5,7 @@ import { Check, UploadCloud } from 'lucide-react'
 import { useItems } from '../store'
 import { colourDisplay, USAGES, USAGE_LABEL, type Slot, type Usage } from '../types'
 import { api } from '../lib/api'
-import { resolveImage } from '../lib/images'
+import { removeBackground } from '../lib/background'
 import { t } from '../lib/i18n'
 import { Reveal } from '../lib/motion'
 import { ConfidenceBadge, ColourDot, Eyebrow, GarmentImage, ScoreBar } from '../components/ui'
@@ -70,6 +70,11 @@ export default function UploadPage() {
   const [supported, setSupported] = useState(true)
   const [inferenceMs, setInferenceMs] = useState<number | null>(null)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [removeBg, setRemoveBg] = useState(true)
+  const [queue, setQueue] = useState<File[]>([])
+  const [batchTotal, setBatchTotal] = useState(0)
+  const [batchIndex, setBatchIndex] = useState(0)
+  const [working, setWorking] = useState('')
 
   const articleOptions = useMemo(() => {
     if (!labels) return FALLBACK_ARTICLES
@@ -99,20 +104,28 @@ export default function UploadPage() {
       return
     }
     revoke()
-    const previewUrl = URL.createObjectURL(file)
-    setUrl(previewUrl)
+    setUrl(undefined)
     setErrorMsg(null)
     setTempId(null)
     setStage('analyzing')
 
-    try {
-      const res = await api.analyzeImage(file)
-      setTempId(res.temp_id)
-      const serverPreview = resolveImage(res.image_url)
-      if (serverPreview) {
-        URL.revokeObjectURL(previewUrl)
-        setUrl(serverPreview)
+    let upload = file
+    if (removeBg) {
+      setWorking('MENGHAPUS BACKGROUND…')
+      try {
+        upload = await removeBackground(file)
+      } catch {
+        upload = file
       }
+    }
+
+    const previewUrl = URL.createObjectURL(upload)
+    setUrl(previewUrl)
+    setWorking(t.upload.analyzing)
+
+    try {
+      const res = await api.analyzeImage(upload)
+      setTempId(res.temp_id)
       const predArticle = res.predictions.article_type
       const predColour = res.predictions.base_colour
       const predUsage = res.predictions.usage
@@ -140,8 +153,25 @@ export default function UploadPage() {
       setStage('review')
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Gagal menganalisis gambar di server.')
+      setQueue([])
+      setBatchTotal(0)
+      setBatchIndex(0)
       setStage('idle')
+    } finally {
+      setWorking('')
     }
+  }
+
+  function startBatch(files: File[]) {
+    const images = files.filter((file) => file.type.startsWith('image/'))
+    if (images.length === 0) {
+      setErrorMsg('Pilih file gambar berformat JPG, PNG, atau WEBP.')
+      return
+    }
+    setQueue(images.slice(1))
+    setBatchTotal(images.length)
+    setBatchIndex(1)
+    void handleFile(images[0])
   }
 
   async function loadSample(sample: (typeof SAMPLES)[number]) {
@@ -153,7 +183,7 @@ export default function UploadPage() {
       const file = new File([blob], sample.img.split('/').pop() ?? 'sample.jpg', {
         type: blob.type || 'image/jpeg',
       })
-      await handleFile(file)
+      startBatch([file])
     } catch {
       setErrorMsg('Gagal memuat gambar contoh.')
       setStage('idle')
@@ -162,7 +192,7 @@ export default function UploadPage() {
 
   function onDrop(event: DragEvent<HTMLDivElement>) {
     event.preventDefault()
-    void handleFile(event.dataTransfer.files?.[0])
+    startBatch(Array.from(event.dataTransfer.files ?? []))
   }
 
   function reset() {
@@ -171,6 +201,10 @@ export default function UploadPage() {
     setTempId(null)
     setErrorMsg(null)
     setInferenceMs(null)
+    setQueue([])
+    setBatchTotal(0)
+    setBatchIndex(0)
+    setWorking('')
     setStage('idle')
   }
 
@@ -189,7 +223,14 @@ export default function UploadPage() {
         usage,
       })
       addFromBackend(saved)
-      setStage('saved')
+      if (queue.length > 0) {
+        const [next, ...rest] = queue
+        setQueue(rest)
+        setBatchIndex((value) => value + 1)
+        void handleFile(next)
+      } else {
+        setStage('saved')
+      }
     } catch (err) {
       setErrorMsg(err instanceof Error ? err.message : 'Gagal menyimpan item ke database.')
       setStage('review')
@@ -261,13 +302,13 @@ export default function UploadPage() {
                       transition={{ repeat: Infinity, duration: 0.9, ease: 'linear' }}
                     />
                     <p className="text-[10px] uppercase tracking-[0.16em]">
-                      {stage === 'saving' ? 'MENYIMPAN KE SQLITE…' : t.upload.analyzing}
+                      {stage === 'saving' ? 'MENYIMPAN KE SQLITE…' : working || t.upload.analyzing}
                     </p>
                   </div>
                 </div>
               )}
             </div>
-            <div className="flex items-center justify-between border-t border-bone/15 p-3">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-bone/15 p-3">
               <button
                 type="button"
                 onClick={() => inputRef.current?.click()}
@@ -275,7 +316,18 @@ export default function UploadPage() {
               >
                 {t.upload.change}
               </button>
-              <span className="text-[9px] uppercase tracking-[0.14em] text-muted">JPG/PNG · MAKS 8MB</span>
+              <div className="flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setRemoveBg((value) => !value)}
+                  className={`text-[9px] uppercase tracking-[0.14em] transition-colors ${
+                    removeBg ? 'text-[#C9A24B]' : 'text-bone/50 hover:text-bone'
+                  }`}
+                >
+                  HAPUS BG {removeBg ? 'ON' : 'OFF'}
+                </button>
+                <span className="text-[9px] uppercase tracking-[0.14em] text-muted">JPG/PNG · MAKS 8MB</span>
+              </div>
             </div>
           </div>
 
@@ -332,11 +384,18 @@ export default function UploadPage() {
               <>
                 <div className="flex items-center justify-between gap-2">
                   <Eyebrow className="text-bone/50">{t.upload.eyebrow}</Eyebrow>
-                  {inferenceMs !== null && (
-                    <span className="text-[9px] uppercase tracking-[0.14em] text-muted">
-                      EFFICIENTNETB0 · {inferenceMs} MS
-                    </span>
-                  )}
+                  <div className="flex items-center gap-3">
+                    {batchTotal > 1 && (
+                      <span className="text-[9px] uppercase tracking-[0.14em] text-[#C9A24B]">
+                        FOTO {batchIndex}/{batchTotal}
+                      </span>
+                    )}
+                    {inferenceMs !== null && (
+                      <span className="text-[9px] uppercase tracking-[0.14em] text-muted">
+                        EFFICIENTNETB0 · {inferenceMs} MS
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <h2 className="mt-2 font-slab text-2xl uppercase sm:text-3xl">{t.upload.review}</h2>
 
@@ -478,8 +537,12 @@ export default function UploadPage() {
         ref={inputRef}
         type="file"
         accept="image/*"
+        multiple
         className="hidden"
-        onChange={(event) => void handleFile(event.target.files?.[0])}
+        onChange={(event) => {
+          startBatch(Array.from(event.target.files ?? []))
+          event.target.value = ''
+        }}
       />
     </div>
   )
