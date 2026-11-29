@@ -1,0 +1,142 @@
+{
+  "version": "neurfit-hybrid-v1",
+  "task": "outfit compatibility scoring with reconstruct-able Polyvore pseudo-outfits",
+  "tagger": {
+    "backbone": "EfficientNetB0",
+    "img_size": 128,
+    "config": {
+      "img_size": 128,
+      "batch_size": 64,
+      "epochs_phase1": 3,
+      "epochs_phase2": 4,
+      "lr_phase1": 0.001,
+      "lr_phase2": 2e-05,
+      "weight_decay": 0.0001,
+      "supcon_temperature": 0.07,
+      "supcon_weight": 0.2,
+      "backbone": "EfficientNetB0"
+    },
+    "best_val_score": 0.7480910584903968,
+    "test": {
+      "loss": 2.2052546646080766,
+      "ce": 1.7355939360225903,
+      "supcon": 2.348303610203313,
+      "article_type_acc": 0.8538390379278445,
+      "article_type_macro_f1": 0.7914145557468352,
+      "base_colour_acc": 0.6111625038544557,
+      "base_colour_macro_f1": 0.5209365403110313,
+      "usage_acc": 0.9046094750320103,
+      "usage_macro_f1": 0.4702849628086794,
+      "weather_acc": 0.6524691358024691,
+      "weather_macro_f1": 0.6456107159798705,
+      "article_type_ece": 0.013866494917185852,
+      "embedding_recall_at_5": 0.7027443724946038,
+      "embedding_intra_cosine": 0.7454487681388855,
+      "embedding_inter_cosine": 0.2640495300292969,
+      "embedding_margin": 0.4813992381095886,
+      "best_val_score": 0.7480910584903968
+    }
+  },
+  "scorer": {
+    "type": "pairwise_mlp",
+    "embedding_dim": 256,
+    "feature_dim": 309,
+    "config": {
+      "batch_size": 256,
+      "epochs": 15,
+      "lr": 0.0003,
+      "weight_decay": 0.0001,
+      "loss": "focal_bce_gamma2_alpha0.5",
+      "negative_ratio": 2,
+      "negatives": [
+        "random",
+        "replace_one",
+        "replace_two"
+      ]
+    },
+    "best_val_roc_auc": 0.6338042030659632,
+    "decision_threshold": 0.24,
+    "decision_threshold_metric": "val_best_f1",
+    "test": {
+      "n_pos": 1287,
+      "n_neg": 2574,
+      "roc_auc": 0.6349779246049642,
+      "pr_auc": 0.4719184237287427,
+      "accuracy_at_0_5": 0.679098679098679,
+      "best_accuracy": 0.6816886816886817,
+      "best_threshold": 0.5199999999999999,
+      "best_f1": 0.51454898157129,
+      "best_f1_threshold": 0.18,
+      "roc_auc_random": 0.6711136431285685,
+      "roc_auc_replace_one": 0.5922310068120732,
+      "roc_auc_replace_two": 0.6470006035223427
+    },
+    "val": {
+      "n_pos": 1259,
+      "n_neg": 2518,
+      "roc_auc": 0.6338042030659632,
+      "pr_auc": 0.4614263268343318,
+      "accuracy_at_0_5": 0.673815197246492,
+      "best_accuracy": 0.6777866031241726,
+      "best_threshold": 0.59,
+      "best_f1": 0.5207100591715976,
+      "best_f1_threshold": 0.24,
+      "roc_auc_random": 0.6636049916847178,
+      "roc_auc_replace_one": 0.5981667080552244,
+      "roc_auc_replace_two": 0.6400879904501326
+    },
+    "rule_baseline": {
+      "roc_auc": 0.5000064900997302,
+      "pr_auc": 0.33400473150113275,
+      "accuracy_at_0_5": 0.36622636622636623
+    }
+  },
+  "ablation": {
+    "formality_head": "skipped: semi_formal=74 and party=15 are too rare; formality is rule-derived from usage",
+    "scorer_backbone": "Bi-LSTM deferred; pairwise MLP chosen for CPU budget and reconstructed pseudo-outfits",
+    "rule_baseline": {
+      "roc_auc": 0.5000064900997302,
+      "pr_auc": 0.33400473150113275,
+      "accuracy_at_0_5": 0.36622636622636623
+    }
+  },
+  "data": {
+    "fashion": {
+      "rows": 32441,
+      "split": {
+        "train": 25955,
+        "test": 3243,
+        "val": 3243
+      },
+      "weather": {
+        "hot": 15196,
+        "mild": 10114,
+        "cold": 7110,
+        "<masked>": 21
+      },
+      "formality": {
+        "non_formal": 29423,
+        "formal": 1738,
+        "<masked>": 1206,
+        "semi_formal": 74
+      },
+      "duplicates_removed": 2468
+    },
+    "polyvore": {
+      "images": 126928,
+      "set_ids": 31333,
+      "usable_sets": 12691,
+      "items": 43989,
+      "split": {
+        "train": 10145,
+        "test": 1287,
+        "val": 1259
+      }
+    },
+    "eda": {
+      "fashion_rows": 44424,
+      "fashion_images_present": 44419,
+      "polyvore_complete_templates": 12691
+    }
+  }
+}

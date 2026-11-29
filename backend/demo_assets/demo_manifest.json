@@ -1,0 +1,101 @@
+{
+  "version": "neurfit-hybrid-v1",
+  "items": [
+    {
+      "file": "demo_top_tshirt.jpg",
+      "slot": "top",
+      "article_type": "tshirt",
+      "base_colour": "blue",
+      "usage": "sports",
+      "source_id": 1164
+    },
+    {
+      "file": "demo_top_shirt.jpg",
+      "slot": "top",
+      "article_type": "shirt",
+      "base_colour": "black",
+      "usage": "casual",
+      "source_id": 2133
+    },
+    {
+      "file": "demo_top_sweater.jpg",
+      "slot": "top",
+      "article_type": "sweater",
+      "base_colour": "white",
+      "usage": "casual",
+      "source_id": 11447
+    },
+    {
+      "file": "demo_top_jacket.jpg",
+      "slot": "top",
+      "article_type": "jacket",
+      "base_colour": "blue",
+      "usage": "sports",
+      "source_id": 1658
+    },
+    {
+      "file": "demo_bottom_jeans.jpg",
+      "slot": "bottom",
+      "article_type": "jeans",
+      "base_colour": "blue",
+      "usage": "casual",
+      "source_id": 4978
+    },
+    {
+      "file": "demo_bottom_trousers.jpg",
+      "slot": "bottom",
+      "article_type": "trousers",
+      "base_colour": "beige",
+      "usage": "casual",
+      "source_id": 8841
+    },
+    {
+      "file": "demo_bottom_shorts.jpg",
+      "slot": "bottom",
+      "article_type": "shorts",
+      "base_colour": "navy_blue",
+      "usage": "sports",
+      "source_id": 2193
+    },
+    {
+      "file": "demo_bottom_skirt.jpg",
+      "slot": "bottom",
+      "article_type": "skirt",
+      "base_colour": "beige",
+      "usage": "casual",
+      "source_id": 6898
+    },
+    {
+      "file": "demo_shoes_casual_shoes.jpg",
+      "slot": "shoes",
+      "article_type": "casual_shoes",
+      "base_colour": "black",
+      "usage": "casual",
+      "source_id": 1547
+    },
+    {
+      "file": "demo_shoes_formal_shoes.jpg",
+      "slot": "shoes",
+      "article_type": "formal_shoes",
+      "base_colour": "black",
+      "usage": "formal",
+      "source_id": 2377
+    },
+    {
+      "file": "demo_shoes_sports_shoes.jpg",
+      "slot": "shoes",
+      "article_type": "sports_shoes",
+      "base_colour": "white",
+      "usage": "sports",
+      "source_id": 1571
+    },
+    {
+      "file": "demo_accessory_handbag.jpg",
+      "slot": "accessory",
+      "article_type": "handbag",
+      "base_colour": "pink",
+      "usage": "sports",
+      "source_id": 2365
+    }
+  ]
+}

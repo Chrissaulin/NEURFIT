@@ -7,8 +7,6 @@ desain/
 
 # --- Backend runtime ---
 backend/uploads/
-backend/models/
-backend/demo_assets/
 *.db
 *.db-wal
 *.db-shm

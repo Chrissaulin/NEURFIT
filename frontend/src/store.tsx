@@ -76,7 +76,7 @@ export function ItemsProvider({ children }: { children: ReactNode }) {
       )
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Gagal terhubung ke server backend.'
-      setError(`${message} Pastikan server FastAPI berjalan di http://127.0.0.1:8000.`)
+      setError(`${message} Pastikan server backend berjalan.`)
     } finally {
       setLoading(false)
     }
