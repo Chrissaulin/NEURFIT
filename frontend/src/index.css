@@ -92,6 +92,15 @@ button:hover {
   animation: spin-slow 16s linear infinite;
 }
 
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .marquee-track,
   .spin-slow {
