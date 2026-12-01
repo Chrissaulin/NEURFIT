@@ -118,7 +118,7 @@ function LatestItemCard({ item }: { item: Item }) {
         src={item.image_url}
         alt={item.name}
         slot={item.slot}
-        colour
+        colourOnHover
         bare
         className="aspect-square w-full transition-transform duration-300 group-hover:scale-105"
       />
@@ -322,12 +322,8 @@ export default function HomePage() {
                 src={look.img}
                 alt={look.alt}
                 loading="lazy"
-                className={`h-full w-full object-cover object-center ${look.imgClassName ?? ''}`}
+                className={`h-full w-full object-cover object-center grayscale contrast-[1.1] transition-[filter] duration-300 group-hover:grayscale-0 ${look.imgClassName ?? ''}`}
                 style={{ objectPosition: look.position }}
-              />
-              <span
-                aria-hidden
-                className="pointer-events-none absolute inset-0 bg-[#E5B96C] opacity-0 mix-blend-color transition-opacity duration-300 ease-out group-hover:opacity-100"
               />
             </div>
           ))}
