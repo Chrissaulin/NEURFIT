@@ -47,7 +47,7 @@ export const t = {
     alt: 'Alternatif',
   },
   mix: {
-    eyebrow: 'BI-LSTM SCORER',
+    eyebrow: 'PAIRWISE MLP SCORER',
     title: 'MIX & MATCH',
     subtitle: 'Pilih item utama, tentukan acara, lalu buat rekomendasi.',
     anchor: '01. Pilih item utama',

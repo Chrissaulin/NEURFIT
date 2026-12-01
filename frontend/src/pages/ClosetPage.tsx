@@ -1,6 +1,7 @@
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -32,6 +33,7 @@ import { ColourDot, EmptyState, Eyebrow, GarmentImage } from '../components/ui'
 import ItemCard from '../components/ItemCard'
 
 type ViewMode = 'grid' | 'carousel'
+type LoopItem = { item: Item; copy: number; key: string }
 
 const ROW_META: { slot: Slot; index: string; label: string }[] = [
   { slot: 'top', index: '01', label: 'ATASAN' },
@@ -248,12 +250,18 @@ export default function ClosetPage() {
 
   const rows = useMemo(
     () =>
-      ROW_META.map((meta) => ({
-        ...meta,
-        items: rowOrder[meta.slot]
+      ROW_META.map((meta) => {
+        const items = rowOrder[meta.slot]
           .map((id) => itemMap.get(id))
-          .filter((item): item is Item => item !== undefined),
-      })),
+          .filter((item): item is Item => item !== undefined)
+        const loopItems: LoopItem[] =
+          items.length > 1
+            ? [0, 1, 2].flatMap((copy) =>
+                items.map((item) => ({ item, copy, key: `${copy}-${item.id}` })),
+              )
+            : items.map((item) => ({ item, copy: 0, key: `0-${item.id}` }))
+        return { ...meta, items, loopItems }
+      }),
     [rowOrder, itemMap],
   )
 
@@ -276,15 +284,46 @@ export default function ClosetPage() {
     (currentSlot: Slot, id: string, behavior: ScrollBehavior = 'smooth') => {
       const container = scrollRefs.current[currentSlot]
       if (!container) return
-      const target = Array.from(
+      const nodes = Array.from(
         container.querySelectorAll<HTMLElement>('[data-item-id]'),
-      ).find((element) => element.dataset.itemId === id)
-      if (!target) return
+      ).filter((element) => element.dataset.itemId === id)
+      if (nodes.length === 0) return
+      const center = container.scrollLeft + container.clientWidth / 2
+      const target = nodes.reduce((best, node) => {
+        const nodeCenter = node.offsetLeft + node.offsetWidth / 2
+        const bestCenter = best.offsetLeft + best.offsetWidth / 2
+        return Math.abs(nodeCenter - center) < Math.abs(bestCenter - center) ? node : best
+      })
       const left = target.offsetLeft - (container.clientWidth - target.clientWidth) / 2
       container.scrollTo({ left: Math.max(0, left), behavior })
     },
     [],
   )
+
+  const recenterLoop = useCallback((currentSlot: Slot, id: string | null) => {
+    if (!id) return
+    const container = scrollRefs.current[currentSlot]
+    if (!container) return
+    const nodes = Array.from(
+      container.querySelectorAll<HTMLElement>('[data-item-id]'),
+    ).filter((element) => element.dataset.itemId === id)
+    if (nodes.length < 2) return
+    const middle = nodes.find((element) => element.dataset.copy === '1')
+    if (!middle) return
+    const center = container.scrollLeft + container.clientWidth / 2
+    const nearest = nodes.reduce((best, node) => {
+      const nodeCenter = node.offsetLeft + node.offsetWidth / 2
+      const bestCenter = best.offsetLeft + best.offsetWidth / 2
+      return Math.abs(nodeCenter - center) < Math.abs(bestCenter - center) ? node : best
+    })
+    if (nearest === middle) return
+    const delta = middle.offsetLeft - nearest.offsetLeft
+    if (delta === 0) return
+    const previousBehavior = container.style.scrollBehavior
+    container.style.scrollBehavior = 'auto'
+    container.scrollLeft += delta
+    container.style.scrollBehavior = previousBehavior
+  }, [])
 
   const cancelScrollAnimation = useCallback((currentSlot: Slot) => {
     const frame = scrollFrames.current[currentSlot]
@@ -300,6 +339,7 @@ export default function ClosetPage() {
       if (container && nextId) {
         setActive(currentSlot, nextId)
         scrollToItem(currentSlot, nextId)
+        window.setTimeout(() => recenterLoop(currentSlot, nextId), 520)
       }
       const existing = dragSnapTimers.current[currentSlot]
       if (existing !== undefined) window.clearTimeout(existing)
@@ -308,7 +348,7 @@ export default function ClosetPage() {
         dragSnapTimers.current[currentSlot] = undefined
       }, 460)
     },
-    [scrollToItem, setActive],
+    [recenterLoop, scrollToItem, setActive],
   )
 
   const animateScroll = useCallback(
@@ -354,6 +394,22 @@ export default function ClosetPage() {
     scrollRefs.current[currentSlot] = node
     if (!node) cancelScrollAnimation(currentSlot)
   }, [cancelScrollAnimation])
+
+  useLayoutEffect(() => {
+    if (viewMode !== 'carousel') return
+    for (const meta of ROW_META) {
+      if (meta.slot === 'accessory' && !showAccessory) continue
+      if (rowOrder[meta.slot].length < 2) continue
+      const container = scrollRefs.current[meta.slot]
+      if (!container) continue
+      const middle = container.querySelector<HTMLElement>('[data-copy="1"]')
+      if (!middle) continue
+      const left = middle.offsetLeft - (container.clientWidth - middle.clientWidth) / 2
+      container.style.scrollBehavior = 'auto'
+      container.scrollLeft = Math.max(0, left)
+      container.style.scrollBehavior = ''
+    }
+  }, [rowOrder, showAccessory, viewMode])
 
   const handlePointerDown = (
     currentSlot: Slot,
@@ -493,8 +549,9 @@ export default function ClosetPage() {
             ? previous
             : { ...previous, [currentSlot]: nextId },
         )
+        recenterLoop(currentSlot, nextId)
       }
-    }, 130)
+    }, 150)
   }
 
   const step = (currentSlot: Slot, direction: -1 | 1) => {
@@ -503,7 +560,9 @@ export default function ClosetPage() {
     const current = activeId[currentSlot] ?? ids[0]
     const index = Math.max(0, ids.indexOf(current))
     const nextIndex = (index + direction + ids.length) % ids.length
-    setActive(currentSlot, ids[nextIndex])
+    const nextId = ids[nextIndex]
+    setActive(currentSlot, nextId)
+    window.setTimeout(() => recenterLoop(currentSlot, nextId), 560)
   }
 
   const togglePin = (currentSlot: Slot, id: string) => {
@@ -780,18 +839,19 @@ export default function ClosetPage() {
                                 : 'cursor-grab snap-x snap-mandatory'
                             }`}
                           >
-                            {row.items.map((item) => {
+                            {row.loopItems.map(({ item, copy, key }) => {
                               const isActive = activeItem?.id === item.id
                               const isPinned = pinned[row.slot] === item.id
                               return (
                                 <div
-                                  key={item.id}
+                                  key={key}
                                   data-item-id={item.id}
-                                  className={`relative aspect-square shrink-0 snap-center border bg-[#222220] transition-[transform,opacity,border-color] duration-300 ${
+                                  data-copy={copy}
+                                  className={`relative aspect-square shrink-0 snap-center transition-[transform,opacity] duration-300 ${
                                     isActive
                                       ? 'w-[165px] scale-100 opacity-100 sm:w-[205px]'
                                       : 'w-[165px] scale-90 cursor-pointer opacity-40 hover:opacity-70 sm:w-[205px]'
-                                  } ${isPinned ? 'border-[#C9A24B]' : isActive ? 'border-[#EDE9DA]/30' : 'border-[#EDE9DA]/15'}`}
+                                  }`}
                                 >
                                   <button
                                     type="button"
@@ -805,6 +865,7 @@ export default function ClosetPage() {
                                       alt={item.name}
                                       slot={item.slot}
                                       colour
+                                      bare
                                       className="h-full w-full"
                                     />
                                   </button>

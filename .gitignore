@@ -4,6 +4,7 @@ ml/artifacts/
 dataset/
 NEURFIT/
 desain/
+assets/
 
 # --- Backend runtime ---
 backend/uploads/

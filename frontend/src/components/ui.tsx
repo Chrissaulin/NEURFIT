@@ -25,6 +25,7 @@ export function GarmentImage({
   className = '',
   colour = false,
   colourOnHover = false,
+  bare = false,
 }: {
   src?: string
   alt: string
@@ -32,10 +33,11 @@ export function GarmentImage({
   className?: string
   colour?: boolean
   colourOnHover?: boolean
+  bare?: boolean
 }) {
   const [failed, setFailed] = useState(false)
   return (
-    <div className={`relative overflow-hidden bg-studio ${className}`}>
+    <div className={`relative overflow-hidden ${bare ? '' : 'bg-studio'} ${className}`}>
       {src && !failed ? (
         <img
           src={resolveImage(src)}

@@ -2,9 +2,11 @@ import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ChevronRight } from 'lucide-react'
-import type { Slot } from '../types'
+import { useItems } from '../store'
+import { USAGE_LABEL, type Item, type Slot } from '../types'
 import { EASE, Reveal } from '../lib/motion'
 import { Eyebrow, GarmentImage } from '../components/ui'
+import OutfitFrame from '../components/OutfitFrame'
 
 type Photo = { label: string; img: string; slot: Slot; to: string }
 
@@ -24,32 +26,32 @@ const POPULAR: Photo[] = [
   { label: 'BAGS', img: '/demo/accessory-1.jpg', slot: 'accessory', to: '/closet?slot=accessory' },
 ]
 
-const CATEGORIES = [
-  { label: 'ATASAN', count: 3, to: '/closet?slot=top' },
-  { label: 'BAWAHAN', count: 2, to: '/closet?slot=bottom' },
-  { label: 'SEPATU', count: 3, to: '/closet?slot=shoes' },
-  { label: 'AKSESORIS', count: 2, to: '/closet?slot=accessory' },
-  { label: 'SEMUA KOLEKSI', count: 10, to: '/closet' },
+const CATEGORY_LINKS: { label: string; slot: Slot | null; to: string }[] = [
+  { label: 'ATASAN', slot: 'top', to: '/closet?slot=top' },
+  { label: 'BAWAHAN', slot: 'bottom', to: '/closet?slot=bottom' },
+  { label: 'SEPATU', slot: 'shoes', to: '/closet?slot=shoes' },
+  { label: 'AKSESORIS', slot: 'accessory', to: '/closet?slot=accessory' },
+  { label: 'SEMUA KOLEKSI', slot: null, to: '/closet' },
 ]
 
 const LOOKBOOK: { img: string; alt: string; position: string; className: string; imgClassName?: string }[] = [
-  { img: '/demo/mainmenu-1.jpg', alt: 'Lookbook editorial 01', position: 'center 25%', className: 'z-10 -rotate-[8deg] translate-y-12 md:translate-y-16' },
-  { img: '/demo/mainmenu-3.jpg', alt: 'Lookbook editorial 02', position: 'center 35%', className: 'z-20 -ml-5 sm:-ml-7 md:-ml-9 -rotate-[4deg] translate-y-4 md:translate-y-5' },
-  { img: '/demo/mainmenu-4.jpg', alt: 'Lookbook editorial 03', position: 'center', className: 'z-30 -ml-5 sm:-ml-7 md:-ml-9 rotate-0 -translate-y-3 md:-translate-y-4' },
-  { img: '/demo/mainmenu-2.jpg', alt: 'Lookbook editorial 04', position: 'center 70%', className: 'z-20 -ml-5 sm:-ml-7 md:-ml-9 rotate-[4deg] translate-y-4 md:translate-y-5' },
-  { img: '/demo/mainmenu-1.jpg', alt: 'Lookbook editorial 05', position: 'center 20%', className: 'z-10 -ml-5 sm:-ml-7 md:-ml-9 rotate-[8deg] translate-y-12 md:translate-y-16', imgClassName: 'scale-[2.3] origin-[50%_18%]' },
+  { img: '/demo/lookbook1.jpg', alt: 'Lookbook editorial 01', position: 'center 25%', className: 'z-10 -rotate-[8deg] translate-y-12 md:translate-y-16' },
+  { img: '/demo/lookbook2.jpg', alt: 'Lookbook editorial 02', position: 'center 35%', className: 'z-20 -ml-5 sm:-ml-7 md:-ml-9 -rotate-[4deg] translate-y-4 md:translate-y-5' },
+  { img: '/demo/lookbook3.jpg', alt: 'Lookbook editorial 03', position: 'center', className: 'z-30 -ml-5 sm:-ml-7 md:-ml-9 rotate-0 -translate-y-3 md:-translate-y-4' },
+  { img: '/demo/lookbook4.jpg', alt: 'Lookbook editorial 04', position: 'center 70%', className: 'z-20 -ml-5 sm:-ml-7 md:-ml-9 rotate-[4deg] translate-y-4 md:translate-y-5' },
+  { img: '/demo/lookbook5.jpg', alt: 'Lookbook editorial 05', position: 'center 20%', className: 'z-10 -ml-5 sm:-ml-7 md:-ml-9 rotate-[8deg] translate-y-12 md:translate-y-16', imgClassName: 'scale-[1.08] origin-[50%_18%]' },
 ]
 
 const MODULES = [
-  { title: 'AUTO-TAGGING CNN', img: '/demo/top-2.jpg', slot: 'top' as Slot, to: '/upload' },
-  { title: 'MIX & MATCH BI-LSTM', img: '/demo/shoes-3.jpg', slot: 'shoes' as Slot, to: '/mix' },
+  { title: 'AUTO-TAGGING EFFICIENTNETB0', img: '/demo/top-2.jpg', slot: 'top' as Slot, to: '/upload' },
+  { title: 'MIX & MATCH PAIRWISE MLP', img: '/demo/shoes-3.jpg', slot: 'shoes' as Slot, to: '/mix' },
   { title: 'LEMARI DIGITAL', img: '/demo/bottom-1.jpg', slot: 'bottom' as Slot, to: '/closet' },
 ]
 
 const FOOTER = [
   { title: 'NAVIGASI', links: [{ label: 'BERANDA', to: '/' }, { label: 'LEMARI', to: '/closet' }, { label: 'TAMBAH +', to: '/upload' }, { label: 'MIX & MATCH', to: '/mix' }] },
   { title: 'KATEGORI', links: [{ label: 'ATASAN', to: '/closet?slot=top' }, { label: 'BAWAHAN', to: '/closet?slot=bottom' }, { label: 'SEPATU', to: '/closet?slot=shoes' }, { label: 'AKSESORIS', to: '/closet?slot=accessory' }] },
-  { title: 'ARSITEKTUR', links: [{ label: 'MOBILENETV2', to: '/upload' }, { label: 'BI-LSTM', to: '/mix' }, { label: 'EMBEDDING 256', to: '/mix' }] },
+  { title: 'ARSITEKTUR', links: [{ label: 'EFFICIENTNETB0', to: '/upload' }, { label: 'PAIRWISE MLP', to: '/mix' }, { label: 'EMBEDDING 256', to: '/mix' }] },
   { title: 'DATASET', links: [{ label: 'FASHION PRODUCT', to: '/closet' }, { label: 'POLYVORE', to: '/mix' }, { label: 'TENTANG', to: '/' }] },
 ]
 
@@ -108,8 +110,48 @@ function PhotoCard({ img, label, slot, to, accent = false, hoverColour = false }
   )
 }
 
+function LatestItemCard({ item }: { item: Item }) {
+  const to = item.slot === 'accessory' ? '/closet?slot=accessory' : `/mix?anchor=${item.id}`
+  return (
+    <Link to={to} className="group block">
+      <GarmentImage
+        src={item.image_url}
+        alt={item.name}
+        slot={item.slot}
+        colour
+        bare
+        className="aspect-square w-full transition-transform duration-300 group-hover:scale-105"
+      />
+      <p className="mt-3 flex items-center gap-1 text-[11px] uppercase tracking-[0.16em] text-bone/80 transition-colors group-hover:text-[#C9A24B]">
+        {item.name} <span aria-hidden>↗</span>
+      </p>
+    </Link>
+  )
+}
+
 export default function HomePage() {
   const [model, setModel] = useState(0)
+  const { items, outfits } = useItems()
+  const byId = new Map(items.map((item) => [item.id, item]))
+  const latestItems = items.slice(0, 5)
+  const latestPlaceholders = ARRIVALS.slice(0, Math.max(0, 5 - latestItems.length))
+
+  const savedCards = outfits
+    .map((outfit) => ({
+      outfit,
+      items: outfit.item_ids
+        .map((id) => byId.get(id))
+        .filter((item): item is Item => Boolean(item)),
+    }))
+    .filter((card) => card.items.length >= 3)
+    .sort((a, b) => b.outfit.created_at - a.outfit.created_at)
+    .slice(0, 5)
+  const popularPlaceholders = POPULAR.slice(0, Math.max(0, 5 - savedCards.length))
+
+  const categories = CATEGORY_LINKS.map((category) => ({
+    ...category,
+    count: category.slot ? items.filter((item) => item.slot === category.slot).length : items.length,
+  }))
 
   return (
     <div>
@@ -166,8 +208,13 @@ export default function HomePage() {
           <Eyebrow className="text-center">ITEM TERBARU</Eyebrow>
         </Reveal>
         <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-8 sm:grid-cols-3 lg:grid-cols-5">
-          {ARRIVALS.map((photo, index) => (
-            <Reveal key={photo.label} delay={index * 0.05}>
+          {latestItems.map((item, index) => (
+            <Reveal key={item.id} delay={index * 0.05}>
+              <LatestItemCard item={item} />
+            </Reveal>
+          ))}
+          {latestPlaceholders.map((photo, index) => (
+            <Reveal key={`placeholder-${photo.label}`} delay={(latestItems.length + index) * 0.05}>
               <PhotoCard {...photo} accent />
             </Reveal>
           ))}
@@ -180,7 +227,7 @@ export default function HomePage() {
             <Eyebrow>TEKNOLOGI INTI</Eyebrow>
           </Reveal>
           <Reveal delay={0.1}>
-            <h2 className="mt-3 font-slab uppercase text-3xl sm:text-5xl lg:text-[52px]">CNN × BI-LSTM</h2>
+            <h2 className="mt-3 font-slab uppercase text-3xl sm:text-5xl lg:text-[52px]">EFFICIENTNETB0 × PAIRWISE MLP</h2>
           </Reveal>
         </div>
 
@@ -209,12 +256,12 @@ export default function HomePage() {
                   <div className="max-w-lg">
                     <p className="eyebrow text-bone/60">{model === 0 ? 'MODEL 01' : 'MODEL 02'}</p>
                     <h3 className="mt-2 font-slab uppercase text-2xl sm:text-4xl">
-                      {model === 0 ? 'MobileNetV2 CNN' : 'Bi-LSTM Compatibility'}
+                      {model === 0 ? 'EfficientNetB0 Tagger' : 'Pairwise MLP Scorer'}
                     </h3>
                     <p className="mt-2 text-xs leading-relaxed text-bone/70 sm:text-sm">
                       {model === 0
                         ? 'Auto-tagging jenis, warna, dan acara dari satu forward pass; embedding 256 dimensi.'
-                        : 'Menilai kecocokan outfit dari embedding visual dengan pasangan positif/negatif.'}
+                        : 'Menilai kecocokan outfit dari enam pasangan slot, cosine, dan fitur 309 dimensi.'}
                     </p>
                     <Link
                       to={model === 0 ? '/upload' : '/mix'}
@@ -243,7 +290,7 @@ export default function HomePage() {
           <Eyebrow className="text-center">KATEGORI LEMARI</Eyebrow>
         </Reveal>
         <div className="mt-10 divide-y divide-bone/15 border-y border-bone/15">
-          {CATEGORIES.map((category, index) => (
+          {categories.map((category, index) => (
             <Reveal key={category.label} delay={index * 0.05}>
               <Link to={category.to} className="group relative flex items-center justify-center px-4 py-5 sm:py-7">
                 <span
@@ -327,8 +374,21 @@ export default function HomePage() {
           <Eyebrow className="text-center">KOMBINASI POPULER</Eyebrow>
         </Reveal>
         <div className="mt-10 grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
-          {POPULAR.map((photo, index) => (
-            <Reveal key={photo.label} delay={index * 0.05}>
+          {savedCards.map(({ outfit, items: savedItems }, index) => (
+            <Reveal key={outfit.id} delay={index * 0.05}>
+              <div className="card-sharp overflow-hidden">
+                <OutfitFrame items={savedItems} usage={outfit.usage} compact />
+                <div className="flex items-center justify-between gap-2 border-t border-bone/15 px-3 py-2">
+                  <span className="truncate text-[9px] uppercase tracking-[0.14em] text-muted">
+                    {outfit.usage === 'all' ? 'SEMUA ACARA' : USAGE_LABEL[outfit.usage].toUpperCase()}
+                  </span>
+                  <span className="shrink-0 text-[9px] uppercase tracking-[0.14em] text-sage">TERSIMPAN</span>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+          {popularPlaceholders.map((photo, index) => (
+            <Reveal key={`popular-placeholder-${photo.label}`} delay={(savedCards.length + index) * 0.05}>
               <PhotoCard {...photo} hoverColour />
             </Reveal>
           ))}
@@ -347,10 +407,10 @@ export default function HomePage() {
           <Reveal delay={0.15} className="lg:col-span-7">
             <Eyebrow>ABOUT US</Eyebrow>
             <p className="mt-4 text-sm leading-[1.9] text-bone/75 sm:text-base">
-              NeurFit adalah lemari digital yang memahami isi pakaianmu. Model{' '}
-              <span className="text-bone">MobileNetV2 CNN</span> membaca foto dan menebak jenis, warna, serta
-              acara; <span className="text-bone">Bidirectional LSTM</span> menilai kecocokan antar potongan dari
-              embedding visual. Semua berjalan lokal — fotomu tidak pernah meninggalkan perangkat.
+              NeurFit adalah lemari digital yang memahami isi pakaianmu. <span className="text-bone">EfficientNetB0</span>{' '}
+              membaca foto dan menebak jenis, warna, serta acara; <span className="text-bone">Pairwise MLP</span>{' '}
+              menilai kecocokan antar potongan dari embedding dan fitur slot. Semua berjalan di aplikasi NeurFit —
+              fotomu tidak dikirim ke layanan pihak ketiga.
             </p>
           </Reveal>
         </div>
